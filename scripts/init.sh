@@ -35,17 +35,7 @@ term_handler() {
 trap 'term_handler' SIGTERM
 
 # Start the server as steam user
-su - steam -c "cd /home/steam/server && \
-    PORT='${PORT}' \
-    QUERY_PORT='${QUERY_PORT}' \
-    RCON_PORT='${RCON_PORT}' \
-    MAX_PLAYERS='${MAX_PLAYERS}' \
-    SERVER_NAME='${SERVER_NAME}' \
-    SERVER_PASSWORD='${SERVER_PASSWORD}' \
-    RCON_PASSWORD='${RCON_PASSWORD}' \
-    ADMIN_PASSWORD='${ADMIN_PASSWORD}' \
-    MODS='${MODS}' \
-    ./start.sh" &
+su steam -c /home/steam/server/start.sh &
 
 killpid="$!"
 wait "$killpid"

@@ -27,6 +27,9 @@ echo "$STEAM_APP_ID" > "$SERVER_FILES/steam_appid.txt"
 mkdir -p "$SERVER_FILES/ConanSandbox/Binaries/Linux"
 echo "$STEAM_APP_ID" > "$SERVER_FILES/ConanSandbox/Binaries/Linux/steam_appid.txt"
 
+mkdir -p /home/steam/.steam/sdk64
+ln -sf "$SERVER_FILES/linux64/steamclient.so" /home/steam/.steam/sdk64/steamclient.so
+
 CONFIG_DIR="$SERVER_FILES/ConanSandbox/Saved/Config/LinuxServer"
 mkdir -p "$CONFIG_DIR"
 
@@ -87,5 +90,7 @@ ARGS=(
 if [ -n "${SERVER_PASSWORD}" ]; then
     ARGS+=("-ServerPassword=${SERVER_PASSWORD}")
 fi
+
+/home/steam/server/watchdog.sh &
 
 exec "$EXEC" "${ARGS[@]}"

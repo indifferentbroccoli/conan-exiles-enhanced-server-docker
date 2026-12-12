@@ -23,6 +23,12 @@ RUN curl -sL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && \
     ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet && \
     rm /tmp/dotnet-install.sh
 
+# Download rcon-cli
+ARG RCON_CLI_VERSION=0.10.3
+RUN curl -sL \
+    "https://github.com/gorcon/rcon-cli/releases/download/v${RCON_CLI_VERSION}/rcon-${RCON_CLI_VERSION}-amd64_linux.tar.gz" \
+    | tar -xz --strip-components=1 -C /usr/local/bin "rcon-${RCON_CLI_VERSION}-amd64_linux/rcon"
+
 # Download DepotDownloader
 ARG DEPOT_DOWNLOADER_VERSION=3.4.0
 RUN curl -sL \
@@ -46,7 +52,10 @@ ENV HOME=/home/steam \
     RCON_PASSWORD="" \
     ADMIN_PASSWORD="" \
     MODS="" \
-    MAP="/Game/Maps/ConanSandbox/ConanSandbox"
+    MAP="/Game/Maps/ConanSandbox/ConanSandbox" \
+    MOD_UPDATE_RESTART=false \
+    RESTART_WARNING_MINUTES=5 \
+    RESTART_INTERVAL_HOURS=0
 
 COPY ./scripts /home/steam/server/
 

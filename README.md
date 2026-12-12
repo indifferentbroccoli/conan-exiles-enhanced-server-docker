@@ -86,6 +86,9 @@ docker run -d \
 | ADMIN_PASSWORD  |         | Server admin password |
 | MODS            |         | Comma-separated Steam Workshop mod IDs (e.g. `880454836,1159180273`) |
 | MAP             | /Game/Maps/ConanSandbox/ConanSandbox | Map to load. For a modded map, add its mod to `MODS` and set e.g. `/Game/Mods/EpicExiles/DCYMap` |
+| MOD_UPDATE_RESTART | false | Set to `true` to restart the server when a mod in `MODS` gets a Workshop update (checked every 10 minutes) |
+| RESTART_WARNING_MINUTES | 5 | Minutes players get warned before a mod update restart. Needs `RCON_PASSWORD` |
+| RESTART_INTERVAL_HOURS | 0 | Restart the server once it has run this many hours and no players are online. `0` disables it. Needs `RCON_PASSWORD` |
 
 ## Port Forwarding
 
