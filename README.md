@@ -69,6 +69,12 @@ docker run -d \
     indifferentbroccoli/conan-exiles-enhanced-server-docker
 ```
 
+## Wine image
+
+The `wine` tag runs the Windows server under Wine instead of the native Linux server.
+
+Image: `indifferentbroccoli/conan-exiles-enhanced-server-docker:wine`
+
 ## Environment Variables
 
 | Variable        | Default | Info |

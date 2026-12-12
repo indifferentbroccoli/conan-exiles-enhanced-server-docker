@@ -9,6 +9,9 @@ jobs:
   release:
     name: Release - Docker image
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        wine: [false, true]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,9 +32,11 @@ jobs:
           images: |
             ${{ github.repository }}
           tags: |
-            type=semver,pattern=v{{version}}
-            type=semver,pattern=v{{major}}.{{minor}}
-            type=raw,value=latest
+            type=semver,pattern=v{{version}},enable=${{ !matrix.wine }}
+            type=semver,pattern=v{{major}}.{{minor}},enable=${{ !matrix.wine }}
+            type=raw,value=latest,enable=${{ !matrix.wine }}
+            type=raw,value=wine,enable=${{ matrix.wine }}
+          flavor: latest=false
 
       - name: Docker - Build and Push
         uses: docker/build-push-action@v5
@@ -39,7 +44,8 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          build-args: WINE=${{ matrix.wine }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=wine-${{ matrix.wine }}
+          cache-to: type=gha,mode=max,scope=wine-${{ matrix.wine }}

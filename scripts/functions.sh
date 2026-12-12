@@ -46,8 +46,14 @@ set_ini_value() {
 install() {
   LogInfo "Installing Conan Exiles Enhanced Dedicated Server"
 
+  local os="linux"
+  if [ "${WINE}" = "true" ]; then
+    os="windows"
+  fi
+
   /depotdownloader/DepotDownloader \
     -app 443030 \
+    -os "$os" \
     -cellid 0 \
     -dir /home/steam/server-files \
     -validate
@@ -69,7 +75,7 @@ shutdown_server() {
   LogAction "Attempting graceful server shutdown"
 
   local pid
-  pid=$(pgrep -f "ConanSandboxServer-Linux-Shipping")
+  pid=$(pgrep -f "ConanSandboxServer-(Linux|Win64)-Shipping")
 
   if [ -n "$pid" ]; then
     kill -SIGTERM "$pid"

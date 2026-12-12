@@ -1,6 +1,8 @@
 # BUILD THE SERVER IMAGE
 FROM --platform=linux/amd64 debian:bookworm-slim
 
+ARG WINE=false
+
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -23,6 +25,17 @@ RUN curl -sL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && \
     ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet && \
     rm /tmp/dotnet-install.sh
 
+RUN if [ "$WINE" = "true" ]; then \
+    dpkg --add-architecture i386 && \
+    apt-get update && apt-get install -y --no-install-recommends gnupg xvfb && \
+    curl -fsSL https://dl.winehq.org/wine-builds/winehq.key | gpg --dearmor -o /usr/share/keyrings/winehq-archive.key && \
+    echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/winehq-archive.key] https://dl.winehq.org/wine-builds/debian/ bookworm main" \
+        > /etc/apt/sources.list.d/winehq.list && \
+    apt-get update && apt-get install -y --install-recommends winehq-stable && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix; \
+    fi
+
 # Download rcon-cli
 ARG RCON_CLI_VERSION=0.10.3
 RUN curl -sL \
@@ -42,6 +55,7 @@ RUN curl -sL \
 RUN useradd -m -s /bin/bash steam
 
 ENV HOME=/home/steam \
+    WINE=${WINE} \
     PORT=7777 \
     QUERY_PORT=27015 \
     RCON_PORT=25575 \
@@ -67,6 +81,6 @@ RUN mkdir -p /home/steam/server-files && \
 WORKDIR /home/steam/server
 
 HEALTHCHECK --start-period=5m \
-            CMD pgrep -f "ConanSandboxServer-Linux-Shipping" > /dev/null || exit 1
+            CMD pgrep -f "ConanSandboxServer-(Linux|Win64)-Shipping" > /dev/null || exit 1
 
 ENTRYPOINT ["/home/steam/server/init.sh"]

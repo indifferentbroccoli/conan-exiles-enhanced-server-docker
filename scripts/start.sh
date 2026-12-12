@@ -30,7 +30,11 @@ echo "$STEAM_APP_ID" > "$SERVER_FILES/ConanSandbox/Binaries/Linux/steam_appid.tx
 mkdir -p /home/steam/.steam/sdk64
 ln -sf "$SERVER_FILES/linux64/steamclient.so" /home/steam/.steam/sdk64/steamclient.so
 
-CONFIG_DIR="$SERVER_FILES/ConanSandbox/Saved/Config/LinuxServer"
+if [ "${WINE}" = "true" ]; then
+    CONFIG_DIR="$SERVER_FILES/ConanSandbox/Saved/Config/WindowsServer"
+else
+    CONFIG_DIR="$SERVER_FILES/ConanSandbox/Saved/Config/LinuxServer"
+fi
 mkdir -p "$CONFIG_DIR"
 
 cat > "$CONFIG_DIR/Game.ini" << EOF
@@ -67,14 +71,17 @@ if [ -n "${MODS}" ]; then
     done
 fi
 
-EXEC="$SERVER_FILES/ConanSandboxServer.sh"
+if [ "${WINE}" = "true" ]; then
+    EXEC="$SERVER_FILES/ConanSandbox/Binaries/Win64/ConanSandboxServer-Win64-Shipping.exe"
+else
+    EXEC="$SERVER_FILES/ConanSandboxServer.sh"
+fi
 
 if [ ! -f "$EXEC" ]; then
     LogError "Could not find server executable at: $EXEC"
     exit 1
 fi
 
-chmod +x "$EXEC"
 LogInfo "Server starting on port ${PORT}, query port ${QUERY_PORT}, map ${MAP}"
 
 ARGS=(
@@ -93,4 +100,11 @@ fi
 
 /home/steam/server/watchdog.sh &
 
+if [ "${WINE}" = "true" ]; then
+    export WINEPREFIX=/home/steam/.wine WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" DISPLAY=:99
+    Xvfb :99 &
+    exec wine "$EXEC" "${ARGS[@]}"
+fi
+
+chmod +x "$EXEC"
 exec "$EXEC" "${ARGS[@]}"
