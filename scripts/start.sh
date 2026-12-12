@@ -30,12 +30,17 @@ echo "$STEAM_APP_ID" > "$SERVER_FILES/ConanSandbox/Binaries/Linux/steam_appid.tx
 mkdir -p /home/steam/.steam/sdk64
 ln -sf "$SERVER_FILES/linux64/steamclient.so" /home/steam/.steam/sdk64/steamclient.so
 
+LINUX_CONFIG="$SERVER_FILES/ConanSandbox/Saved/Config/LinuxServer"
+WINDOWS_CONFIG="$SERVER_FILES/ConanSandbox/Saved/Config/WindowsServer"
+mkdir -p "$LINUX_CONFIG" "$WINDOWS_CONFIG"
+cp -u -p "$LINUX_CONFIG"/*.ini "$WINDOWS_CONFIG"/ 2>/dev/null
+cp -u -p "$WINDOWS_CONFIG"/*.ini "$LINUX_CONFIG"/ 2>/dev/null
+
 if [ "${WINE}" = "true" ]; then
-    CONFIG_DIR="$SERVER_FILES/ConanSandbox/Saved/Config/WindowsServer"
+    CONFIG_DIR="$WINDOWS_CONFIG"
 else
-    CONFIG_DIR="$SERVER_FILES/ConanSandbox/Saved/Config/LinuxServer"
+    CONFIG_DIR="$LINUX_CONFIG"
 fi
-mkdir -p "$CONFIG_DIR"
 
 cat > "$CONFIG_DIR/Game.ini" << EOF
 [RconPlugin]
